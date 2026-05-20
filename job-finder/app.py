@@ -1,6 +1,7 @@
 from flask import Flask, render_template
 from scrapers.naukri import fetch_naukri_jobs
 from scrapers.indeed import fetch_indeed_jobs
+import os
 
 app = Flask(__name__)
 
@@ -8,17 +9,22 @@ app = Flask(__name__)
 def home():
     jobs = []
 
+    # Fetch Naukri Jobs
     try:
-        jobs.extend(fetch_naukri_jobs("AI QA Engineer"))
+        naukri_jobs = fetch_naukri_jobs("AI QA Engineer")
+        jobs.extend(naukri_jobs)
     except Exception as e:
-        print("Naukri error:", e)
+        print("Naukri Error:", e)
 
+    # Fetch Indeed Jobs
     try:
-        jobs.extend(fetch_indeed_jobs("QA Automation Engineer"))
+        indeed_jobs = fetch_indeed_jobs("QA Automation Engineer")
+        jobs.extend(indeed_jobs)
     except Exception as e:
-        print("Indeed error:", e)
+        print("Indeed Error:", e)
 
     return render_template("index.html", jobs=jobs)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
